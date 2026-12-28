@@ -832,9 +832,44 @@
     }
 
     // ==============================
+    // خلط ترتيب الخيارات في كل محاولة
+    // ==============================
+    function shuffleAllOptions(avoidSameCorrectIndex = false) {
+      questions.forEach(q => {
+        const prevCorrectIndex = q.correctIndex;
+        const indexed = q.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === q.correctIndex
+        }));
+
+        // خوارزمية Fisher-Yates لخلط الخيارات عشوائياً
+        for (let i = indexed.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+        }
+
+        // ضمان تغيّر موقع (حرف) الإجابة الصحيحة عن المحاولة السابقة
+        if (avoidSameCorrectIndex && indexed.length > 1) {
+          const newCorrectIdx = indexed.findIndex(item => item.isCorrect);
+          if (newCorrectIdx === prevCorrectIndex) {
+            const otherIndices = indexed
+              .map((_, i) => i)
+              .filter(i => i !== prevCorrectIndex);
+            const swapWith = otherIndices[Math.floor(Math.random() * otherIndices.length)];
+            [indexed[newCorrectIdx], indexed[swapWith]] = [indexed[swapWith], indexed[newCorrectIdx]];
+          }
+        }
+
+        q.options = indexed.map(item => item.text);
+        q.correctIndex = indexed.findIndex(item => item.isCorrect);
+      });
+    }
+
+    // ==============================
     // إعادة الاختبار
     // ==============================
     function restartQuiz() {
+      shuffleAllOptions(true);
       userAnswers = new Array(questions.length).fill(null);
       lockedQuestions = new Array(questions.length).fill(false);
       currentIndex = 0;
@@ -846,6 +881,7 @@
 
     // تشغيل التطبيق عند التحميل
     window.onload = function () {
+      shuffleAllOptions(false);
       updateProgress();
       renderQuiz();
     };
