@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كويز الفيزياء التفاعلي (30 سؤالاً)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tajawal & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+    }
+    .option-card {
+      transition: all 0.2s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-800/85 backdrop-blur border-b border-slate-200 dark:border-slate-700">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md font-bold text-lg">
+          ف
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold leading-tight">اختبار الفيزياء التفاعلي</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">30 سؤالاً • 6 فصول دراسية</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Grading Mode Toggle -->
+        <div id="gradingModeControls" class="flex bg-slate-100 dark:bg-slate-700 p-1 rounded-xl text-xs sm:text-sm font-medium">
+          <button id="btnEndGrading" onclick="setGradingMode('end')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-600 shadow-sm text-indigo-600 dark:text-indigo-300 transition">
+            التصحيح في النهاية
+          </button>
+          <button id="btnInstantGrading" onclick="setGradingMode('instant')" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">
+            التصحيح الفوري
+          </button>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div id="viewModeControls" class="flex bg-slate-100 dark:bg-slate-700 p-1 rounded-xl text-xs sm:text-sm font-medium">
+          <button id="btnSingleMode" onclick="setViewMode('single')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-600 shadow-sm text-indigo-600 dark:text-indigo-300 transition">
+            سؤال بسؤال
+          </button>
+          <button id="btnListMode" onclick="setViewMode('list')" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition">
+            كل الأسئلة
+          </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggle" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي"
+          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition text-slate-700 dark:text-amber-300">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m8.66-10h-1M4.34 12h-1m15.07-6.07l-.7.7M6.34 17.66l-.7.7m12.73 0l-.7-.7M6.34 6.34l-.7-.7M12 7a5 5 0 100 10 5 5 0 000-10z" />
+          </svg>
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progressContainer" class="max-w-4xl mx-auto px-4 pb-3">
+      <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+        <span id="progressText">تم حل 0 من 30 سؤال</span>
+        <div class="flex items-center gap-3">
+          <span id="liveScoreText" class="hidden font-bold text-emerald-600 dark:text-emerald-400">النتيجة: 0 / 0</span>
+          <span id="progressPercent">0%</span>
+        </div>
+      </div>
+      <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 py-6 pb-20">
+    <!-- Quiz Container -->
+    <div id="quizContainer"></div>
+
+    <!-- Results Container -->
+    <div id="resultsContainer" class="hidden"></div>
+  </main>
+
+  <script>
+    // ==============================
+    // بيانات الأسئلة (30 سؤالاً)
+    // ==============================
+    const questions = [
+      // === الفصل الأول: الجاذبية ===
+      {
+        id: 1,
+        chapter: "الفصل الأول: الجاذبية",
+        question: "حسب قانون كبلر الأول فإن مدارات الكواكب...",
+        options: ["دائرية", "خطية", "إهليجية", "كروية"],
+        correctIndex: 2
+      },
+      {
+        id: 2,
+        chapter: "الفصل الأول: الجاذبية",
+        question: "الشكل يوضح دوران كوكب حول الشمس، في أي الحالات التالية يتحرك الكوكب بأقصى سرعة..",
+        options: ["1", "2", "3", "4"],
+        correctIndex: 2,
+        svg: `
+          <svg viewBox="0 0 360 180" class="w-full max-w-sm mx-auto rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-2">
+            <!-- Elliptical Orbit -->
+            <ellipse cx="180" cy="90" rx="135" ry="62" fill="#e0f2fe" fill-opacity="0.35" stroke="#334155" stroke-width="2" class="dark:stroke-slate-300" />
+            <!-- Sun (closer to point 3 on the left) -->
+            <circle cx="95" cy="90" r="14" fill="#f59e0b" stroke="#d97706" stroke-width="2" />
+            <text x="148" y="95" font-size="14" font-weight="bold" fill="#334155" class="dark:fill-slate-100" text-anchor="middle">الشمس</text>
+            <!-- Point 1 (Right - Far) -->
+            <circle cx="315" cy="90" r="6" fill="#ec4899" />
+            <text x="330" y="95" font-size="14" font-weight="bold" fill="#1e293b" class="dark:fill-slate-100">1</text>
+            <!-- Point 2 (Top) -->
+            <circle cx="180" cy="28" r="6" fill="#ec4899" />
+            <text x="180" y="18" font-size="14" font-weight="bold" fill="#1e293b" class="dark:fill-slate-100" text-anchor="middle">2</text>
+            <!-- Point 3 (Left - Closest) -->
+            <circle cx="45" cy="90" r="6" fill="#ec4899" />
+            <text x="26" y="95" font-size="14" font-weight="bold" fill="#1e293b" class="dark:fill-slate-100">3</text>
+            <text x="45" y="64" font-size="12" fill="#475569" class="dark:fill-slate-300" text-anchor="middle">كوكب</text>
+            <line x1="45" y1="68" x2="45" y2="81" stroke="#475569" stroke-width="1.5" />
+            <!-- Point 4 (Bottom) -->
+            <circle cx="180" cy="152" r="6" fill="#ec4899" />
+            <text x="180" y="170" font-size="14" font-weight="bold" fill="#1e293b" class="dark:fill-slate-100" text-anchor="middle">4</text>
+          </svg>
+        `
+      },
+      {
+        id: 3,
+        chapter: "الفصل الأول: الجاذبية",
+        question: "من العوامل المؤثرة على الزمن الدوري لدوران كوكب حول الشمس...",
+        options: ["كتلة الكوكب", "حجم الكوكب", "حجم الشمس", "نصف قطر مدار الكوكب"],
+        correctIndex: 3
+      },
+      {
+        id: 4,
+        chapter: "الفصل الأول: الجاذبية",
+        question: "أذا تضاعفت كتلة الأرض فإن تسارع الجاذبية..",
+        options: ["ينقص للنصف", "ينقص للربع", "يتضاعف", "لا يتغير"],
+        correctIndex: 2
+      },
+      {
+        id: 5,
+        chapter: "الفصل الأول: الجاذبية",
+        question: "ما الذي يعبّر عن قانون الجذب الكوني..",
+        options: [
+          "يجذب الضوء فقط",
+          "يعمل وقت المطر",
+          "لا يؤثر على الكواكب",
+          "كل جسمين في الكون يتجاذبان بقوة تعتمد على كتلتيهما والمسافة بينهما"
+        ],
+        correctIndex: 3
+      },
+
+      // === الفصل الثاني: الحركة الدورانية ===
+      {
+        id: 6,
+        chapter: "الفصل الثاني: الحركة الدورانية",
+        question: "عندما يقطع جسم إزاحة زاوية 3π rad فإنها تعادل...",
+        options: ["60o", "180o", "360o", "540o"],
+        correctIndex: 3
+      },
+      {
+        id: 7,
+        chapter: "الفصل الثاني: الحركة الدورانية",
+        question: "التغير في الزاوية أثناء دوران الجسم يسمى..",
+        options: ["التردد الزاوي", "التسارع الزاوي", "الإزاحة الزاوية", "السرعة الزاوية"],
+        correctIndex: 2
+      },
+      {
+        id: 8,
+        chapter: "الفصل الثاني: الحركة الدورانية",
+        question: "أحسب التسارع الخطي لجسم نصف قطره 2m وتسارعه الزاوي 80rad/s2",
+        options: ["82", "78", "160", "40"],
+        correctIndex: 2
+      },
+      {
+        id: 9,
+        chapter: "الفصل الثاني: الحركة الدورانية",
+        question: "في الشكل يوجد في الباب أربع حلقات A,B,C,D لفتح الباب، أي الحلقات يمكن استخدامها لتصبح قوة الجذب اللازمة لفتح الباب أقل ما يمكن..",
+        options: ["A", "B", "C", "D"],
+        correctIndex: 3,
+        svg: `
+          <svg viewBox="0 0 320 190" class="w-full max-w-sm mx-auto rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-2">
+            <!-- Door Frame -->
+            <rect x="85" y="15" width="145" height="160" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+            <!-- Door Panel -->
+            <rect x="92" y="22" width="131" height="148" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2" />
+            <!-- Hinges (Right side near A) -->
+            <rect x="220" y="38" width="10" height="22" rx="2" fill="#334155" />
+            <rect x="220" y="128" width="10" height="22" rx="2" fill="#334155" />
+            <text x="255" y="96" font-size="11" fill="#475569" class="dark:fill-slate-300" text-anchor="middle">مفصلات</text>
+            <!-- Lower Decorative Panel -->
+            <rect x="108" y="108" width="99" height="46" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
+            <!-- Handle (Left side near D) -->
+            <circle cx="106" cy="94" r="5" fill="#64748b" />
+            <!-- Rings D, C, B, A from Left to Right -->
+            <g font-size="15" font-weight="bold" fill="#c026d3" text-anchor="middle">
+              <!-- D -->
+              <circle cx="115" cy="54" r="5" fill="#334155" />
+              <text x="115" y="76">D</text>
+              <!-- C -->
+              <circle cx="144" cy="54" r="5" fill="#334155" />
+              <text x="144" y="76">C</text>
+              <!-- B -->
+              <circle cx="173" cy="54" r="5" fill="#334155" />
+              <text x="173" y="76">B</text>
+              <!-- A -->
+              <circle cx="202" cy="54" r="5" fill="#334155" />
+              <text x="202" y="76">A</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 10,
+        chapter: "الفصل الثاني: الحركة الدورانية",
+        question: "في الشكل إذا كان اللوح يتأرجح حيث تكون m1 إلى الأعلى و m2 إلى الأسفل، ولكي يتزن اللوح نحرك نقطة الارتكاز إلى",
+        options: ["الأعلى", "الأسفل", "اليمين", "اليسار"],
+        correctIndex: 2,
+        svg: `
+          <svg viewBox="0 0 360 140" class="w-full max-w-sm mx-auto rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 p-2">
+            <!-- Label -->
+            <text x="180" y="38" font-size="15" font-weight="bold" fill="#b91c1c" text-anchor="middle">نقطة الارتكاز</text>
+            <!-- Horizontal Beam -->
+            <line x1="65" y1="62" x2="295" y2="62" stroke="#1e293b" stroke-width="5" class="dark:stroke-slate-200" />
+            <!-- Fulcrum Triangle -->
+            <polygon points="180,64 162,108 198,108" fill="#ef4444" stroke="#b91c1c" stroke-width="2" />
+            <!-- m1 Box (Left) -->
+            <rect x="28" y="42" width="44" height="44" rx="4" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+            <text x="50" y="69" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="middle">m1</text>
+            <!-- m2 Box (Right) -->
+            <rect x="288" y="42" width="44" height="44" rx="4" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+            <text x="310" y="69" font-size="15" font-weight="bold" fill="#1e293b" text-anchor="middle">m2</text>
+          </svg>
+        `
+      },
+
+      // === الفصل الثالث: الزخم وحفظه ===
+      {
+        id: 11,
+        chapter: "الفصل الثالث: الزخم وحفظه",
+        question: "المساحة تحت منحنى (القوة-الزمن) تساوي...",
+        options: ["السرعة", "التسارع", "الزخم", "الدفع"],
+        correctIndex: 3
+      },
+      {
+        id: 12,
+        chapter: "الفصل الثالث: الزخم وحفظه",
+        question: "تعتبر الوسائد الهوائية من أنظمة السلامة التي تزود بها السيارات الحديثة، فأي العبارات التالية لا ينطبق على عمل الوسائد الهوائية..",
+        options: [
+          "توزيع الدفع اللازم",
+          "تزيد القوة المطلوبة لإحداث الدفع",
+          "توزع القوة على مساحة أكبر",
+          "تزيد الزمن اللازم لإحداث الدفع"
+        ],
+        correctIndex: 1
+      },
+      {
+        id: 13,
+        chapter: "الفصل الثالث: الزخم وحفظه",
+        question: "زخم الجسم هو حاصل ضرب كتلته في ..",
+        options: ["تسارعه الزاوي", "تسارعه المركزي", "سرعته المتجهة", "سرعته الزاوية"],
+        correctIndex: 2
+      },
+      {
+        id: 14,
+        chapter: "الفصل الثالث: الزخم وحفظه",
+        question: "يكون زخم النظام المكون من كرتين ثابتاً ومحفوظاً عندما يكون النظام ..",
+        options: ["مغلقاً ومفتوحاً", "مغلقاً ومعزولاً", "معزولاً ومفتوحاً", "مفتوحاً ومستمراً"],
+        correctIndex: 1
+      },
+      {
+        id: 15,
+        chapter: "الفصل الثالث: الزخم وحفظه",
+        question: "جسم كتلته 6.7kg يتحرك بسرعة 1m/s .يكون قيمة الزخم بوحدة kg.m/s...",
+        options: ["3", "6", "6.7", "9"],
+        correctIndex: 2
+      },
+
+      // === الفصل الرابع: الشغل والطاقة والآلات البسيطة ===
+      {
+        id: 16,
+        chapter: "الفصل الرابع: الشغل والطاقة والآلات البسيطة",
+        question: "يُبذل الجسم شغلاً فيزيائياً...",
+        options: [
+          "عند التفكير في تحريك جسم",
+          "عند لمس جسم دون تحريكه",
+          "عند النظر إلى جسم ثابت",
+          "عندما تؤثر قوة على جسم فتؤدي إلى تحريكه مسافة معينة في اتجاه القوة المبذولة"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 17,
+        chapter: "الفصل الرابع: الشغل والطاقة والآلات البسيطة",
+        question: "انتقال ميكانيكي للطاقة ...",
+        options: ["الزخم", "الطاقة الحركية", "الشغل", "الدفع"],
+        correctIndex: 2
+      },
+      {
+        id: 18,
+        chapter: "الفصل الرابع: الشغل والطاقة والآلات البسيطة",
+        question: "إذا دفعت كتاباً عن طاولة ثم أعدته إلى مكانه، فأنك لا تبذل شغلاً لأن:",
+        options: ["الدفع يساوي صفراً", "القوة المبذولة تساوي صفراً", "الازاحة تساوي صفراً", "الطاقة المبذولة تساوي صفراً"],
+        correctIndex: 2
+      },
+      {
+        id: 19,
+        chapter: "الفصل الرابع: الشغل والطاقة والآلات البسيطة",
+        question: "تناسب الطاقة الحركية لجسم...",
+        options: ["عكسياً مع مربع سرعته", "طردياً مع سرعته", "طردياً مع كتلته", "عكسياً مع مربع كتلته"],
+        correctIndex: 2
+      },
+      {
+        id: 20,
+        chapter: "الفصل الرابع: الشغل والطاقة والآلات البسيطة",
+        question: "وحدة قياس القدرة الميكانيكية..",
+        options: ["N.s", "Kg/s2", "Kg.m/s2", "J/s"],
+        correctIndex: 3
+      },
+
+      // === الفصل الخامس: الطاقة وحفظها ===
+      {
+        id: 21,
+        chapter: "الفصل الخامس: الطاقة وحفظها",
+        question: "أيّ خيار يصف حفظ الطاقة..",
+        options: [
+          "تختفي فجأة",
+          "تزيد بلا سبب",
+          "تقل بدون شغل",
+          "لا تُفنى ولا تُستحدث من العدم بل تتحول من شكل إلى آخر داخل النظام"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 22,
+        chapter: "الفصل الخامس: الطاقة وحفظها",
+        question: "إذا كان ما التغير في طاقة الوضع لكتلة هند بوحدة الجول، عندما تصعد إلى الطابق العلوي الذي يرتفع 5 m وزنها 500 N ..",
+        options: ["100", "840", "2500", "4900"],
+        correctIndex: 2
+      },
+      {
+        id: 23,
+        chapter: "الفصل الخامس: الطاقة وحفظها",
+        question: "ماذا تسمى الطاقة التي يحتفظ بها الجسم.",
+        options: ["الوضع", "الحركية", "الضوئية", "الكهربائية"],
+        correctIndex: 0
+      },
+      {
+        id: 24,
+        chapter: "الفصل الخامس: الطاقة وحفظها",
+        question: "تمثل الطاقة المختزنة في الوتر المشدود ..",
+        options: ["طاقة وضع جاذبية", "طاقة وضع مرونية", "طاقة وضع كيميائية", "طاقة سكونية"],
+        correctIndex: 1
+      },
+      {
+        id: 25,
+        chapter: "الفصل الخامس: الطاقة وحفظها",
+        question: "فإن طاقة الوضع في الشكل إذا انتقل البندول من B إلى C..",
+        options: ["لا تتغير", "تزداد", "تتناقص", "تساوي صفر"],
+        correctIndex: 1
+      },
+
+      // === الفصل السادس: الطاقة الحرارية ===
+      {
+        id: 26,
+        chapter: "الفصل السادس: الطاقة الحرارية",
+        question: "المقصود بالطاقة الحرارية ..",
+        options: [
+          "حركة الأجسام فقط",
+          "الضوء الصادر من الشمس",
+          "نوع من الطاقة الكهربائية التي تُستخدم في تشغيل الأجهزة المنزلية",
+          "حركة جسيمات المادة الداخلية وتزداد بزيادة درجة الحرارة"
+        ],
+        correctIndex: 3
+      },
+      {
+        id: 27,
+        chapter: "الفصل السادس: الطاقة الحرارية",
+        question: "درجة الصفر المطلق في مقياس كلفن تعادل على مقياس سلسيوس ..",
+        options: ["373", "-273", "-32", "0"],
+        correctIndex: 1
+      },
+      {
+        id: 28,
+        chapter: "الفصل السادس: الطاقة الحرارية",
+        question: "الاشعاع الحراري هو انتقال الحرارة بواسطة موجات ...",
+        options: ["كهرومغناطيسية", "ميكانيكية", "طولية", "موقوفه"],
+        correctIndex: 0
+      },
+      {
+        id: 29,
+        chapter: "الفصل السادس: الطاقة الحرارية",
+        question: "درجة الحرارة التي تتغير عندها المادة من الحالة الصلبة إلى الحالة السائلة ...",
+        options: ["درجة التجمد", "درجة الغليان", "درجة الانصهار", "درجة التبخر"],
+        correctIndex: 2
+      },
+      {
+        id: 30,
+        chapter: "الفصل السادس: الطاقة الحرارية",
+        question: "فما مقدار التغير في الانتروبي له بوحدة J/K من الحرارة فإذا كانت درجة حرارته 300 K أضيفت إليه 3000 J جسم كتلته 3 Kg ...",
+        options: ["1000", "81", "37", "10"],
+        correctIndex: 3
+      }
+    ];
+
+    // ==============================
+    // حالة التطبيق
+    // ==============================
+    let viewMode = 'single'; // 'single' | 'list'
+    let gradingMode = 'end'; // 'end' | 'instant'
+    let currentIndex = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let lockedQuestions = new Array(questions.length).fill(false);
+    let isSubmitted = false;
+
+    const optionLabels = ['أ', 'ب', 'ج', 'د'];
+
+    // ==============================
+    // التحكم في الوضع الداكن
+    // ==============================
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // ==============================
+    // تحديث شريط التقدم
+    // ==============================
+    function updateProgress() {
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const percent = Math.round((answeredCount / questions.length) * 100);
+      document.getElementById('progressText').textContent = `تم حل ${answeredCount} من ${questions.length} سؤال`;
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+
+      const liveScoreEl = document.getElementById('liveScoreText');
+      if (gradingMode === 'instant') {
+        const correctCount = userAnswers.reduce((acc, ans, idx) => {
+          return acc + (ans !== null && ans === questions[idx].correctIndex ? 1 : 0);
+        }, 0);
+        liveScoreEl.textContent = `الصحيح: ${correctCount} / ${answeredCount}`;
+        liveScoreEl.classList.remove('hidden');
+      } else {
+        liveScoreEl.classList.add('hidden');
+      }
+    }
+
+    // ==============================
+    // تبديل نظام التصحيح (فوري / في النهاية)
+    // ==============================
+    function setGradingMode(mode) {
+      gradingMode = mode;
+      const btnEnd = document.getElementById('btnEndGrading');
+      const btnInstant = document.getElementById('btnInstantGrading');
+
+      if (mode === 'end') {
+        btnEnd.className = "px-3 py-1.5 rounded-lg bg-white dark:bg-slate-600 shadow-sm text-indigo-600 dark:text-indigo-300 transition";
+        btnInstant.className = "px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition";
+      } else {
+        btnInstant.className = "px-3 py-1.5 rounded-lg bg-white dark:bg-slate-600 shadow-sm text-emerald-600 dark:text-emerald-300 transition";
+        btnEnd.className = "px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition";
+        // قفل الأسئلة التي تمت الإجابة عليها مسبقاً عند التحويل للوضع الفوري
+        userAnswers.forEach((ans, idx) => {
+          if (ans !== null) lockedQuestions[idx] = true;
+        });
+      }
+      updateProgress();
+      renderQuiz();
+    }
+
+    // ==============================
+    // تبديل طريقة العرض
+    // ==============================
+    function setViewMode(mode) {
+      viewMode = mode;
+      const btnSingle = document.getElementById('btnSingleMode');
+      const btnList = document.getElementById('btnListMode');
+
+      if (mode === 'single') {
+        btnSingle.className = "px-3 py-1.5 rounded-lg bg-white dark:bg-slate-600 shadow-sm text-indigo-600 dark:text-indigo-300 transition";
+        btnList.className = "px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition";
+      } else {
+        btnList.className = "px-3 py-1.5 rounded-lg bg-white dark:bg-slate-600 shadow-sm text-indigo-600 dark:text-indigo-300 transition";
+        btnSingle.className = "px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition";
+      }
+      renderQuiz();
+    }
+
+    // ==============================
+    // اختيار إجابة
+    // ==============================
+    function selectAnswer(qIdx, optIdx) {
+      if (isSubmitted) return;
+      if (gradingMode === 'instant' && lockedQuestions[qIdx]) return;
+      userAnswers[qIdx] = optIdx;
+      if (gradingMode === 'instant') {
+        lockedQuestions[qIdx] = true;
+      }
+      updateProgress();
+      renderQuiz();
+    }
+
+    // ==============================
+    // الانتقال بين الأسئلة (سؤال بسؤال)
+    // ==============================
+    function goToQuestion(idx) {
+      if (idx >= 0 && idx < questions.length) {
+        currentIndex = idx;
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // ==============================
+    // بناء بطاقة سؤال واحدة
+    // ==============================
+    function buildQuestionCard(q, qIdx) {
+      const selected = userAnswers[qIdx];
+      const showFeedback = gradingMode === 'instant' && lockedQuestions[qIdx] && selected !== null;
+      const isUserCorrect = selected === q.correctIndex;
+
+      return `
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300">
+              ${q.chapter}
+            </span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              السؤال ${q.id} من ${questions.length}
+            </span>
+          </div>
+
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mb-4">
+            ${q.id}. ${q.question}
+          </h2>
+
+          ${q.svg ? `<div class="mb-5">${q.svg}</div>` : ''}
+
+          <div class="grid gap-2.5">
+            ${q.options.map((opt, optIdx) => {
+              const isSelected = selected === optIdx;
+              const isCorrectOpt = optIdx === q.correctIndex;
+              let baseClasses = '';
+              let circleClasses = '';
+              let iconHtml = '';
+
+              if (showFeedback) {
+                if (isCorrectOpt) {
+                  baseClasses = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-100 ring-2 ring-emerald-500/30';
+                  circleClasses = 'bg-emerald-600 text-white border-emerald-600';
+                  iconHtml = '<span class="mr-auto text-emerald-600 dark:text-emerald-400 font-extrabold text-lg">✓</span>';
+                } else if (isSelected && !isCorrectOpt) {
+                  baseClasses = 'border-rose-500 bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-100 ring-2 ring-rose-500/30';
+                  circleClasses = 'bg-rose-600 text-white border-rose-600';
+                  iconHtml = '<span class="mr-auto text-rose-600 dark:text-rose-400 font-extrabold text-lg">✗</span>';
+                } else {
+                  baseClasses = 'border-slate-200 dark:border-slate-700 opacity-60';
+                  circleClasses = 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-300 dark:border-slate-600';
+                }
+              } else {
+                baseClasses = isSelected
+                  ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-900 dark:text-indigo-100 ring-2 ring-indigo-500/30'
+                  : 'border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500/60 hover:bg-slate-50 dark:hover:bg-slate-700/50';
+                circleClasses = isSelected
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600';
+              }
+
+              return `
+                <button
+                  type="button"
+                  ${showFeedback ? 'disabled' : ''}
+                  onclick="selectAnswer(${qIdx}, ${optIdx})"
+                  class="option-card w-full text-right p-3.5 rounded-xl border ${baseClasses} flex items-center gap-3 ${showFeedback ? 'cursor-default' : 'cursor-pointer'}"
+                >
+                  <span class="w-8 h-8 rounded-lg border flex items-center justify-center text-sm font-bold shrink-0 ${circleClasses}">
+                    ${optionLabels[optIdx]}
+                  </span>
+                  <span class="text-sm sm:text-base font-medium leading-snug">${opt}</span>
+                  ${iconHtml}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${showFeedback ? `
+            <div class="mt-4 p-3 rounded-xl text-sm font-bold flex items-center gap-2 ${
+              isUserCorrect
+                ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700'
+                : 'bg-rose-100 dark:bg-rose-900/40 text-rose-800 dark:text-rose-200 border border-rose-300 dark:border-rose-700'
+            }">
+              <span>${isUserCorrect ? '✓ إجابة صحيحة! أحسنت' : '✗ إجابة خاطئة — الإجابة الصحيحة موضحة باللون الأخضر'}</span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // ==============================
+    // عرض الكويز
+    // ==============================
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      const resultsContainer = document.getElementById('resultsContainer');
+      const viewControls = document.getElementById('viewModeControls');
+      const gradingControls = document.getElementById('gradingModeControls');
+      const progressContainer = document.getElementById('progressContainer');
+
+      if (isSubmitted) {
+        container.classList.add('hidden');
+        viewControls.classList.add('hidden');
+        gradingControls.classList.add('hidden');
+        progressContainer.classList.add('hidden');
+        resultsContainer.classList.remove('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      viewControls.classList.remove('hidden');
+      gradingControls.classList.remove('hidden');
+      progressContainer.classList.remove('hidden');
+      resultsContainer.classList.add('hidden');
+
+      if (viewMode === 'single') {
+        const q = questions[currentIndex];
+        container.innerHTML = `
+          ${buildQuestionCard(q, currentIndex)}
+
+          <!-- Navigation Buttons -->
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <button
+              onclick="goToQuestion(${currentIndex - 1})"
+              ${currentIndex === 0 ? 'disabled' : ''}
+              class="px-5 py-2.5 rounded-xl font-bold text-sm border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+            >
+              السابق
+            </button>
+
+            <div class="flex items-center gap-2">
+              ${currentIndex < questions.length - 1 ? `
+                <button
+                  onclick="goToQuestion(${currentIndex + 1})"
+                  class="px-6 py-2.5 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition"
+                >
+                  التالي
+                </button>
+              ` : ''}
+              <button
+                onclick="submitQuiz()"
+                class="px-6 py-2.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition"
+              >
+                تحقق / إرسال الإجابات
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Question Map -->
+          <div class="mt-6 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-4">
+            <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-3">التنقل السريع بين الأسئلة:</p>
+            <div class="flex flex-wrap gap-2">
+              ${questions.map((item, idx) => {
+                const answered = userAnswers[idx] !== null;
+                const active = idx === currentIndex;
+                let cls = 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+                if (active) cls = 'bg-indigo-600 text-white ring-2 ring-indigo-400';
+                else if (answered) cls = 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700';
+                return `
+                  <button onclick="goToQuestion(${idx})" class="w-9 h-9 rounded-lg text-xs font-bold transition ${cls}">
+                    ${item.id}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        // List View Grouped by Chapter
+        const chapters = [...new Set(questions.map(q => q.chapter))];
+        let html = '';
+
+        chapters.forEach(ch => {
+          html += `
+            <section class="mb-8">
+              <div class="flex items-center gap-2 mb-4">
+                <span class="w-2 h-7 rounded-full bg-indigo-600"></span>
+                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">${ch}</h2>
+              </div>
+              <div class="space-y-4">
+                ${questions
+                  .map((q, idx) => q.chapter === ch ? buildQuestionCard(q, idx) : '')
+                  .join('')}
+              </div>
+            </section>
+          `;
+        });
+
+        html += `
+          <div class="mt-8 text-center">
+            <button
+              onclick="submitQuiz()"
+              class="px-8 py-3.5 rounded-2xl font-extrabold text-base bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg transition"
+            >
+              تحقق / إرسال الإجابات
+            </button>
+          </div>
+        `;
+
+        container.innerHTML = html;
+      }
+    }
+
+    // ==============================
+    // إرسال الإجابات وعرض النتيجة والمراجعة
+    // ==============================
+    function submitQuiz() {
+      isSubmitted = true;
+      let score = 0;
+      questions.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correctIndex) score++;
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      let badgeText = "أحسنت! نتيجة ممتازة";
+      let badgeColor = "text-emerald-600 dark:text-emerald-400";
+      if (percent < 50) {
+        badgeText = "تحتاج لمراجعة بعض الفصول، حاول مرة أخرى";
+        badgeColor = "text-rose-600 dark:text-rose-400";
+      } else if (percent < 80) {
+        badgeText = "جيد جداً! يمكنك تحقيق نتيجة أفضل";
+        badgeColor = "text-amber-600 dark:text-amber-400";
+      }
+
+      const resultsEl = document.getElementById('resultsContainer');
+      resultsEl.innerHTML = `
+        <!-- Score Summary Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 p-6 sm:p-8 text-center mb-8">
+          <p class="text-sm font-bold text-slate-500 dark:text-slate-400 mb-2">النتيجة النهائية</p>
+          <div class="text-5xl sm:text-6xl font-extrabold text-indigo-600 dark:text-indigo-400 mb-2">
+            ${score} <span class="text-2xl text-slate-400">/ ${questions.length}</span>
+          </div>
+          <div class="text-xl font-bold text-slate-800 dark:text-white mb-2">${percent}%</div>
+          <p class="text-sm sm:text-base font-bold ${badgeColor} mb-6">${badgeText}</p>
+          <button
+            onclick="restartQuiz()"
+            class="px-7 py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition"
+          >
+            إعادة الاختبار
+          </button>
+        </div>
+
+        <!-- Detailed Review -->
+        <h3 class="text-lg sm:text-xl font-extrabold mb-4">المراجعة التفصيلية للإجابات</h3>
+        <div class="space-y-4">
+          ${questions.map((q, idx) => {
+            const userAns = userAnswers[idx];
+            const isCorrect = userAns === q.correctIndex;
+            const statusBadge = isCorrect
+              ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">إجابة صحيحة ✓</span>'
+              : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">إجابة خاطئة ✗</span>';
+
+            return `
+              <div class="bg-white dark:bg-slate-800 rounded-2xl border ${isCorrect ? 'border-emerald-200 dark:border-emerald-800' : 'border-rose-200 dark:border-rose-800'} p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${q.chapter}</span>
+                  ${statusBadge}
+                </div>
+                <h4 class="font-bold text-base mb-3">${q.id}. ${q.question}</h4>
+                <div class="space-y-2 text-sm">
+                  <p class="${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400'} font-medium">
+                    إجابتك: ${userAns !== null ? q.options[userAns] : 'لم يتم اختيار إجابة'}
+                  </p>
+                  ${!isCorrect ? `
+                    <p class="text-emerald-700 dark:text-emerald-300 font-bold">
+                      الإجابة الصحيحة: ${q.options[q.correctIndex]}
+                    </p>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="mt-8 text-center">
+          <button
+            onclick="restartQuiz()"
+            class="px-8 py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition"
+          >
+            إعادة الاختبار من جديد
+          </button>
+        </div>
+      `;
+
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==============================
+    // إعادة الاختبار
+    // ==============================
+    function restartQuiz() {
+      userAnswers = new Array(questions.length).fill(null);
+      lockedQuestions = new Array(questions.length).fill(false);
+      currentIndex = 0;
+      isSubmitted = false;
+      updateProgress();
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // تشغيل التطبيق عند التحميل
+    window.onload = function () {
+      updateProgress();
+      renderQuiz();
+    };
+  </script>
+</body>
+</html>
